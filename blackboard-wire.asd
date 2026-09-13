@@ -1,0 +1,75 @@
+(defsystem "blackboard-wire"
+  :version "0.1.0"
+  :description "MCP / A2A / AG-UI adapters over blackboard-protocol for cl-stack"
+  :author "egao1980"
+  :license "MIT"
+  :depends-on ("blackboard-protocol" "capability-protocol" "bordeaux-threads")
+  :properties (:cl-repo
+               (:provides ("blackboard-wire"
+                           "blackboard-wire/mcp"
+                           "blackboard-wire/a2a"
+                           "blackboard-wire/ag-ui")
+                :ci (:with ("blackboard-wire/mcp"
+                            "blackboard-wire/a2a"
+                            "blackboard-wire/ag-ui"))))
+  :serial t
+  :pathname "src"
+  :components ((:file "package")
+               (:file "conditions")
+               (:file "protocol"))
+  :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
+
+(defsystem "blackboard-wire/mcp"
+  :version "0.1.0"
+  :description "Project capability-protocol operations as MCP tools"
+  :author "egao1980"
+  :license "MIT"
+  :depends-on ("blackboard-wire" "mcp-protocol")
+  :serial t
+  :pathname "src/mcp"
+  :components ((:file "package")
+               (:file "adapter"))
+  :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
+
+(defsystem "blackboard-wire/a2a"
+  :version "0.1.0"
+  :description "Project a blackboard run as an A2A task"
+  :author "egao1980"
+  :license "MIT"
+  :depends-on ("blackboard-wire" "a2a-protocol")
+  :serial t
+  :pathname "src/a2a"
+  :components ((:file "package")
+               (:file "adapter"))
+  :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
+
+(defsystem "blackboard-wire/ag-ui"
+  :version "0.1.0"
+  :description "Project KSAR lifecycle and section writes as AG-UI events"
+  :author "egao1980"
+  :license "MIT"
+  :depends-on ("blackboard-wire" "ag-ui-protocol")
+  :serial t
+  :pathname "src/ag-ui"
+  :components ((:file "package")
+               (:file "adapter"))
+  :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
+
+(defsystem "blackboard-wire/tests"
+  :depends-on ("blackboard-wire"
+               "blackboard-wire/mcp"
+               "blackboard-wire/a2a"
+               "blackboard-wire/ag-ui"
+               "rove")
+  :pathname "tests"
+  :serial t
+  :components ((:file "package")
+               (:file "helpers")
+               (:file "core-test")
+               (:file "mcp-test")
+               (:file "a2a-test")
+               (:file "ag-ui-test")
+               (:file "restarts-test"))
+  :perform (test-op (o c)
+             (unless (symbol-call :rove :run c)
+               (error "tests failed for ~A" (component-name c)))))
