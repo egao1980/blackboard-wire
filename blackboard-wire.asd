@@ -60,7 +60,8 @@
                "blackboard-wire/mcp"
                "blackboard-wire/a2a"
                "blackboard-wire/ag-ui"
-               "rove")
+               (:version "rove" "0.15.1")
+               (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
