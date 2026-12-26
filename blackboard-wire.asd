@@ -1,9 +1,9 @@
 (defsystem "blackboard-wire"
-  :version "0.1.0"
+  :version "0.1.1"
   :description "MCP / A2A / AG-UI adapters over blackboard-protocol for cl-stack"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ("blackboard-protocol" "capability-protocol" "bordeaux-threads")
+  :depends-on ((:version "blackboard-protocol" "0.5.0") (:version "capability-protocol" "0.6.0") "bordeaux-threads")
   :properties (:cl-repo
                (:provides ("blackboard-wire"
                            "blackboard-wire/mcp"
@@ -68,6 +68,7 @@
                (:file "helpers")
                (:file "core-test")
                (:file "mcp-test")
+               (:file "refusal-test")
                (:file "a2a-test")
                (:file "ag-ui-test")
                (:file "restarts-test"))
