@@ -8,9 +8,18 @@
            #:parse-tool-name
            #:catalogue-tools
            #:call-catalogue-tool
-           #:make-mcp-server-from-catalogue)
+           #:make-mcp-server-from-catalogue
+           ;; sections, serving side
+           #:section-tool
+           #:call-section-tool
+           ;; sections, client side
+           #:remote-blackboard
+           #:make-remote-blackboard
+           #:remote-blackboard-client)
   (:documentation
    "Project capability-protocol operations as MCP tools. tools/call runs
-    invoke-operation inside a KSAR."))
+    invoke-operation inside a KSAR. And the sections of a board: one tool that
+    serves them through a decide function, and a stand-in for that board in
+    another process."))
 
 (in-package #:blackboard-wire/mcp)

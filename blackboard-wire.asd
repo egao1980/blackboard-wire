@@ -1,9 +1,9 @@
 (defsystem "blackboard-wire"
-  :version "0.1.1"
+  :version "0.2.0"
   :description "MCP / A2A / AG-UI adapters over blackboard-protocol for cl-stack"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ((:version "blackboard-protocol" "0.5.0") (:version "capability-protocol" "0.6.0") "bordeaux-threads")
+  :depends-on ((:version "blackboard-protocol" "0.7.0") (:version "capability-protocol" "0.6.0") "bordeaux-threads")
   :properties (:cl-repo
                (:provides ("blackboard-wire"
                            "blackboard-wire/mcp"
@@ -20,15 +20,20 @@
   :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
 
 (defsystem "blackboard-wire/mcp"
-  :version "0.1.0"
-  :description "Project capability-protocol operations as MCP tools"
+  :version "0.2.0"
+  :description "Capability operations and the sections of a board as MCP tools; a remote board"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ("blackboard-wire" "mcp-protocol")
+  :depends-on ("blackboard-wire"
+               (:version "mcp-protocol" "0.13.1")
+               (:version "sexp-protocol" "0.9.0"))
   :serial t
   :pathname "src/mcp"
   :components ((:file "package")
-               (:file "adapter"))
+               (:file "adapter")
+               (:file "values")
+               (:file "sections")
+               (:file "remote"))
   :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
 
 (defsystem "blackboard-wire/a2a"
@@ -61,7 +66,8 @@
                "blackboard-wire/a2a"
                "blackboard-wire/ag-ui"
                (:version "rove" "0.15.1")
-               (:version "rove-fixtures" "0.1.2"))
+               (:version "rove-fixtures" "0.1.2")
+               "rpc-backend-inprocess")
   :pathname "tests"
   :serial t
   :components ((:file "package")
@@ -69,6 +75,7 @@
                (:file "core-test")
                (:file "mcp-test")
                (:file "refusal-test")
+               (:file "sections-test")
                (:file "a2a-test")
                (:file "ag-ui-test")
                (:file "restarts-test"))
