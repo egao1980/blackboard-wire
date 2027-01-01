@@ -30,7 +30,7 @@
               name)
        (string= name (string-downcase (string-upcase name)))))
 
-(defun %key-name (key)
+(defun section-key-name (key)
   "The wire spelling of the section key KEY, or NIL when it has none."
   (when (keywordp key)
     (let ((name (string-downcase (symbol-name key))))
@@ -39,7 +39,7 @@
            name))))
 
 (defun %require-key-name (key)
-  (or (%key-name key)
+  (or (section-key-name key)
       (error 'wire-value-error
              :message (format nil "~S is not a section key another process can name"
                               key))))
@@ -72,15 +72,17 @@
                                       (if (consp type) (first type) type))))))))
       (walk value 0))))
 
-(defun %value-text (value)
+(defun section-value-text (value)
+  "The text VALUE has on the wire, as in the answer of op read: one
+   S-expression. WIRE-VALUE-ERROR when VALUE does not read back from it."
   (%check-value value)
   (with-standard-io-syntax
-    (let ((*print-readably* nil)
-          (*print-pretty* nil)
-          (*read-eval* nil))
-      (prin1-to-string value))))
+      (let ((*print-readably* nil)
+            (*print-pretty* nil)
+            (*read-eval* nil))
+        (prin1-to-string value))))
 
-(defun %text-value (text)
+(defun parse-section-value (text)
   "The value TEXT is the spelling of. Interns the keywords in it, so the
    serving side calls it only for a write that is permitted."
   (flet ((bad (why)

@@ -1,5 +1,5 @@
 (defsystem "blackboard-wire"
-  :version "0.2.0"
+  :version "0.3.0"
   :description "MCP / A2A / AG-UI adapters over blackboard-protocol for cl-stack"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -20,7 +20,7 @@
   :in-order-to ((test-op (test-op "blackboard-wire/tests"))))
 
 (defsystem "blackboard-wire/mcp"
-  :version "0.2.0"
+  :version "0.3.0"
   :description "Capability operations and the sections of a board as MCP tools; a remote board"
   :author "Nikolai Matiushev"
   :license "MIT"

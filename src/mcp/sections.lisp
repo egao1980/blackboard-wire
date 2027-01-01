@@ -96,7 +96,7 @@
 (defun %list-op (board decide)
   (if (%permitted-p decide :list nil)
       (let ((names (sort (loop for key in (bb:list-sections board)
-                               for name = (%key-name key)
+                               for name = (section-key-name key)
                                when (and name (%permitted-p decide :read key))
                                  collect name)
                          #'string<)))
@@ -112,7 +112,7 @@
                (value (bb:read-section board key :default unbound)))
           (if (eq value unbound)
               (%section-result (format nil "~A is not bound" name) "key" name)
-              (let ((text (%value-text value)))
+              (let ((text (section-value-text value)))
                 (%section-result text "key" name "value" text)))))))
 
 (defun %parse-change (change)
@@ -133,7 +133,7 @@
    objects to. Only what the client sent is named; a refusal that names none
    of it is a refusal of all."
   (let ((keys (loop for change in (bb:section-write-refused-changes condition)
-                    collect (%key-name (bb:section-change-key change)))))
+                    collect (section-key-name (bb:section-change-key change)))))
     (flet ((request (change)
              (list (first change) (second change))))
       (or (loop for change in changes
@@ -141,8 +141,9 @@
                   collect (request change))
           (mapcar #'request changes)))))
 
-(defun %update-op (board decide changes)
-  "CHANGES: a list of (operation name [text]). All of them or none."
+(defun %update-op (board decide update changes)
+  "CHANGES: a list of (operation name [text]). All of them or none. UPDATE is
+   called with BOARD and the changes as UPDATE-SECTIONS takes them."
   (let* ((keys (loop for (operation name) in changes
                      collect (%permitted-key decide operation name)))
          (refused (loop for (operation name) in changes
@@ -150,14 +151,14 @@
                         unless key collect (list operation name))))
     (if refused
         (%refused-result refused)
-        (let ((update (loop for (operation nil text) in changes
-                            for key in keys
-                            collect (if (eq operation :write)
-                                        (list :write key (%text-value text))
-                                        (list :remove key)))))
+        (let ((permitted (loop for (operation nil text) in changes
+                               for key in keys
+                               collect (if (eq operation :write)
+                                           (list :write key (parse-section-value text))
+                                           (list :remove key)))))
           (handler-case
               (progn
-                (bb:update-sections board update)
+                (funcall update board permitted)
                 (%section-result "ok" "ok" t))
             (bb:section-write-refused (c)
               (%refused-result (%refused-by-board c changes)))
@@ -166,7 +167,7 @@
               (warn "A section update signalled ~S." (type-of c))
               (error 'wire-error :message "the board could not do the update")))))))
 
-(defun call-section-tool (host arguments &key decide)
+(defun call-section-tool (host arguments &key decide (update #'bb:update-sections))
   "Do one request on the sections of HOST (a blackboard or a workspace) and
    return the tool result. ARGUMENTS is the JSON object of SECTION-TOOL; other
    keys in it are ignored, so a tool of your own with more arguments can pass
@@ -180,6 +181,12 @@
    one refusal refuses the update. A list has only the keys whose :READ is
    permitted. A key that is no keyword yet comes as an uninterned symbol.
 
+   UPDATE does a permitted write, removal or update: it is called with the
+   board and a list of changes, (:write key value) and (:remove key), in the
+   order of the request, and its value is not looked at. The default is
+   UPDATE-SECTIONS. A SECTION-WRITE-REFUSED out of it is a refusal; another
+   error is a WIRE-ERROR that does not say which.
+
    A refusal is a result with isError. Arguments that make no sense signal
    WIRE-ERROR, which the MCP server makes a tool error."
   (let ((board (board-of host))
@@ -188,12 +195,12 @@
       ((equal op "list") (%list-op board decide))
       ((equal op "read") (%read-op board decide (%key-argument arguments)))
       ((member op '("write" "remove") :test #'equal)
-       (%update-op board decide (list (%parse-change arguments))))
+       (%update-op board decide update (list (%parse-change arguments))))
       ((equal op "update")
        (let ((changes (%argument arguments "changes")))
          (unless (and (typep changes '(or list vector)) (not (stringp changes)))
            (%bad-arguments "\"changes\" is an array"))
-         (%update-op board decide (map 'list #'%parse-change changes))))
+         (%update-op board decide update (map 'list #'%parse-change changes))))
       (t (%bad-arguments "\"op\" is list, read, write, remove or update")))))
 
 (defun %section-schema ()

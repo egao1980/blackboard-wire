@@ -84,13 +84,13 @@
         (error 'wire-refused :requests (list (list :read key))))
       (multiple-value-bind (text present) (gethash "value" content)
         (if present
-            (values (%text-value text) t)
+            (values (parse-section-value text) t)
             (values nil nil))))))
 
 (defun %signal-write-refused (changes refused)
   "REFUSED, as (op name), are those of CHANGES the other side named."
   (flet ((named-p (change)
-           (member (list (string-downcase (first change)) (%key-name (second change)))
+           (member (list (string-downcase (first change)) (section-key-name (second change)))
                    refused :test #'equal)))
     (error 'bb:section-write-refused
            :message "by the process that owns the board"
@@ -109,7 +109,7 @@
                           (let ((name (%require-key-name key)))
                             (if (eq kind :write)
                                 (mcp:json-object "op" "write" "key" name
-                                                 "value" (%value-text value))
+                                                 "value" (section-value-text value))
                                 (mcp:json-object "op" "remove" "key" name)))))
                       changes))
     (when refused

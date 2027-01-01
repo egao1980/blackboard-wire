@@ -391,6 +391,46 @@
     (ok (null (bb:list-sections (cdr (first boards)))))
     (ok (equal '(:a) (bb:list-sections (cdr (second boards)))))))
 
+(deftest section-tool-with-an-update-of-your-own
+  (let* ((board (bb:make-blackboard))
+         (seen '())
+         (refuse nil))
+    (flet ((call (&rest arguments)
+             (wire-mcp:call-section-tool
+              board (apply #'mcp:json-object arguments)
+              :decide (lambda (operation key)
+                        (unless (eq key :secret) (permit-all operation key)))
+              :update (lambda (host changes)
+                        (push changes seen)
+                        (when refuse
+                          (error 'bb:section-write-refused
+                                 :changes (list (bb:make-section-change :write :b :value 1))))
+                        (bb:update-sections host changes)))))
+      (testing "it gets the permitted changes and does the update"
+        (ok (not (result-error-p (call "op" "write" "key" "a" "value" "(1 2)"))))
+        (ok (equal '((:write :a (1 2))) (first seen)))
+        (ok (equal '(1 2) (bb:read-section board :a)))
+        (call "op" "remove" "key" "a")
+        (ok (equal '((:remove :a)) (first seen)))
+        (ok (not (bb:section-bound-p board :a))))
+      (testing "a refused request does not reach it"
+        (setf seen '())
+        (ok (result-error-p (call "op" "write" "key" "secret" "value" "1")))
+        (ok (null seen)))
+      (testing "its refusal is a refusal"
+        (setf refuse t)
+        (let ((result (call "op" "write" "key" "b" "value" "1")))
+          (ok (result-error-p result))
+          (ok (search "refused" (result-text result))))))))
+
+(deftest section-spelling-is-public
+  (ok (equal "collab/tasks" (wire-mcp:section-key-name :collab/tasks)))
+  (ok (null (wire-mcp:section-key-name :|Mixed|)))
+  (ok (equal "(:DONE \"x\")" (wire-mcp:section-value-text '(:done "x"))))
+  (ok (equal '(:done "x") (wire-mcp:parse-section-value "(:done \"x\")")))
+  (ok (signals (wire-mcp:parse-section-value "#.(+ 1 2)") 'wire:wire-value-error))
+  (ok (signals (wire-mcp:section-value-text (make-hash-table)) 'wire:wire-value-error)))
+
 (deftest section-tool-on-a-workspace
   (let* ((board (bb:make-blackboard))
          (workspace (bb:fork-workspace board "draft")))

@@ -12,6 +12,10 @@
            ;; sections, serving side
            #:section-tool
            #:call-section-tool
+           ;; the spelling of keys and values, for a tool with more ops
+           #:section-key-name
+           #:section-value-text
+           #:parse-section-value
            ;; sections, client side
            #:remote-blackboard
            #:make-remote-blackboard
