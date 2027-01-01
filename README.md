@@ -58,7 +58,10 @@ One process owns the board and serves its sections as one MCP tool. Another proc
 
 ### The tool
 
-`(section-tool host &key decide (name "sections"))` → an `mcp-tool` for a blackboard or a workspace. `(call-section-tool host arguments &key decide)` does one request and ignores arguments it does not know: for a tool of your own, such as one with a `space` argument.
+`(section-tool host &key decide (name "sections"))` → an `mcp-tool` for a blackboard or a workspace. `(call-section-tool host arguments &key decide update)` does one request and ignores arguments it does not know: for a tool of your own, such as one with a `space` argument.
+
+- `:update` (0.3.0) does a permitted write, removal or update, with the board and the changes: `((:write :plan "x") (:remove :tasks))`. The default is `update-sections`. A `section-write-refused` out of it is a refusal.
+- `(section-key-name key)`, `(section-value-text value)` and `(parse-section-value text)` (0.3.0) are the spellings below, for a tool with more ops than these.
 
 | `op` | Arguments | `structuredContent` |
 |------|-----------|---------------------|
