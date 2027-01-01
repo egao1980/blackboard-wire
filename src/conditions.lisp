@@ -15,6 +15,32 @@
                      (wire-unknown-tool-name c)
                      (wire-error-message c)))))
 
+;;; Sections of a board in another process (0.2.0).
+
+(define-condition wire-refused (wire-error)
+  ((requests :initarg :requests :reader wire-refused-requests :initform nil))
+  (:documentation
+   "The serving side refused a request on its sections. REQUESTS is a list of
+    (operation key): :READ, :WRITE or :REMOVE and the key, or (:LIST NIL). It
+    does not say whether a section is bound.")
+  (:report (lambda (c s)
+             (format s "refused: ~{~{~(~A~)~@[ ~S~]~}~^, ~}"
+                     (wire-refused-requests c)))))
+
+(define-condition wire-unsupported (wire-error)
+  ((operation :initarg :operation :reader wire-unsupported-operation))
+  (:documentation
+   "The operation cannot work on a board in another process.")
+  (:report (lambda (c s)
+             (format s "~S does not work on a remote board~@[: ~A~]"
+                     (wire-unsupported-operation c)
+                     (wire-error-message c)))))
+
+(define-condition wire-value-error (wire-error) ()
+  (:documentation
+   "A section key or value that cannot be written to the wire, or text from
+    the wire that is not one."))
+
 (define-condition wire-input-required (condition)
   ((message :initarg :message :reader wire-input-required-message :initform nil))
   (:report (lambda (c s)

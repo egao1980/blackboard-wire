@@ -21,7 +21,12 @@
            #:make-wire-lock
            #:run-in-ksar
            #:invoke-operation-in-ksar
-           #:wrap-watcher-handlers)
+           #:wrap-watcher-handlers
+           #:wire-refused
+           #:wire-refused-requests
+           #:wire-unsupported
+           #:wire-unsupported-operation
+           #:wire-value-error)
   (:documentation
    "Thin adapters that run work inside a blackboard KSAR so agenda and
     serial-per-workspace policy govern execution."))
